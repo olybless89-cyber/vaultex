@@ -3,7 +3,7 @@ require_once __DIR__ . '/../inc/auth.php';
 $u = require_login();
 $active = 'activity';
 $filter = $_GET['type'] ?? 'all';
-$types = ['all','send','receive','swap','deposit','bot'];
+$types = ['all','send','receive','swap','sell','card','deposit','bot'];
 if (!in_array($filter,$types,true)) $filter='all';
 if ($filter==='all') { $st=db()->prepare("SELECT * FROM transactions WHERE user_id=? ORDER BY id DESC LIMIT 200"); $st->execute([$u['id']]); }
 else { $st=db()->prepare("SELECT * FROM transactions WHERE user_id=? AND type=? ORDER BY id DESC LIMIT 200"); $st->execute([$u['id'],$filter]); }
@@ -29,7 +29,8 @@ require __DIR__ . '/../inc/app_header.php';
         <td>
           <?php if($t['type']==='swap'): ?><?= e($t['asset']) ?> → <?= e($t['to_asset']) ?>
           <?php elseif($t['type']==='send'): ?>To <?= e(substr((string)$t['address'],0,18)) ?>… <span class="muted">(<?= e($t['network']) ?>)</span>
-          <?php else: ?><?= e($t['note'] ?: $GLOBALS['ASSETS'][$t['asset']]['name'] ?? $t['asset']) ?><?php endif; ?>
+          <?php elseif($t['type']==='sell'): ?>To <?= e($t['bank_name']) ?> · <?= e($t['account_number']) ?> <span class="accent">₦<?= number_format((float)$t['fiat_amount'],2) ?></span>
+          <?php else: ?><?= e($t['note'] ?: ($GLOBALS['ASSETS'][$t['asset']]['name'] ?? $t['asset'])) ?><?php endif; ?>
         </td>
         <td>
           <?php if($t['type']==='swap'): ?><?= rtrim(rtrim(number_format((float)$t['amount'],8),'0'),'.') ?> <?= e($t['asset']) ?>

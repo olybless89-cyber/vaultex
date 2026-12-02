@@ -9,8 +9,8 @@ if ($_SERVER['REQUEST_METHOD']==='POST'){
   if($t && $t['status']==='pending'){
     if($act==='approve'){ db()->prepare("UPDATE transactions SET status='completed' WHERE id=?")->execute([$tid]); flash('Transaction approved.'); }
     elseif($act==='decline'){
-      // refund the debited amount for send/bot
-      if(in_array($t['type'],['send','bot'],true)) adjust_balance((int)$t['user_id'],$t['asset'],(float)$t['amount']);
+      // refund the debited amount for send/bot/sell
+      if(in_array($t['type'],['send','bot','sell'],true)) adjust_balance((int)$t['user_id'],$t['asset'],(float)$t['amount']);
       db()->prepare("UPDATE transactions SET status='declined' WHERE id=?")->execute([$tid]);
       flash('Transaction declined and refunded.');
     }
@@ -40,9 +40,11 @@ require __DIR__ . '/../../inc/admin_header.php';
       <tr>
         <td><?= e($t['email']) ?></td>
         <td><span class="badge <?= e($t['type']) ?>"><?= ucfirst(e($t['type'])) ?></span></td>
-        <td style="max-width:220px;word-break:break-all;color:var(--muted);font-size:.85rem">
-          <?= $t['type']==='send'?e($t['address']).' ('.e($t['network']).')':e($t['note']) ?>
-          <?= $t['type']==='swap'?'→ '.e($t['to_asset']):'' ?></td>
+        <td style="max-width:260px;word-break:break-all;color:var(--muted);font-size:.85rem">
+          <?php if($t['type']==='send'): ?><?= e($t['address']).' ('.e($t['network']).')' ?>
+          <?php elseif($t['type']==='sell'): ?><b class="accent">₦<?= number_format((float)$t['fiat_amount'],2) ?></b> → <?= e($t['bank_name']) ?> · <?= e($t['account_number']) ?> · <?= e($t['account_name']) ?>
+          <?php elseif($t['type']==='swap'): ?><?= e($t['note']) ?> → <?= e($t['to_asset']) ?>
+          <?php else: ?><?= e($t['note']) ?><?php endif; ?></td>
         <td><?= rtrim(rtrim(number_format((float)$t['amount'],8),'0'),'.') ?> <?= e($t['asset']) ?></td>
         <td><span class="badge <?= e($t['status']) ?>"><?= ucfirst(e($t['status'])) ?></span></td>
         <td style="text-align:right">

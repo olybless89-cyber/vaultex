@@ -249,6 +249,8 @@ select.input{appearance:none}
 .badge.send{background:rgba(255,77,79,.1);color:#ff8f90}
 .badge.receive,.badge.deposit{background:rgba(var(--accent-rgb),.1);color:var(--accent)}
 .badge.swap{background:rgba(255,255,255,.08);color:var(--muted-2)}
+.badge.sell{background:rgba(255,193,7,.12);color:#ffc107}
+.badge.card{background:rgba(0,170,255,.12);color:#5ac8fa}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
 .empty i{font-size:2.4rem;color:var(--line-2);display:block;margin-bottom:.6rem}
 .addr-box{background:var(--bg-2);border:1px solid var(--line-2);border-radius:12px;padding:1rem;display:flex;

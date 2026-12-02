@@ -24,6 +24,8 @@ require __DIR__ . '/../inc/app_header.php';
     <a href="/send" class="btn btn-primary btn-sm"><i class="bx bx-up-arrow-alt"></i> Send</a>
     <a href="/receive" class="btn btn-sm"><i class="bx bx-down-arrow-alt"></i> Receive</a>
     <a href="/swap" class="btn btn-sm"><i class="bx bx-refresh"></i> Swap</a>
+    <a href="/sell" class="btn btn-sm"><i class="bx bx-bank"></i> Sell to bank</a>
+    <a href="/card" class="btn btn-sm"><i class="bx bx-credit-card"></i> Cards</a>
     <a href="/activity" class="btn btn-sm"><i class="bx bx-list-ul"></i> Activity</a>
   </div>
 </div>

@@ -6,7 +6,9 @@ $nav = [
   'dash'  => ['bx-grid-alt','Overview','/admin'],
   'users' => ['bx-group','Users','/admin/users'],
   'tx'    => ['bx-list-check','Transactions','/admin/transactions'],
+  'cards' => ['bx-credit-card','Card requests','/admin/cards'],
   'addr'  => ['bx-qr','Deposit addresses','/admin/addresses'],
+  'set'   => ['bx-slider','Settings','/admin/settings'],
 ];
 ?>
 <div class="mobile-bar">

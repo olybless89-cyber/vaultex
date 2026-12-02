@@ -56,6 +56,36 @@ function migrate(PDO $pdo): void {
     )");
     $pdo->exec("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)");
 
+    $pdo->exec("CREATE TABLE IF NOT EXISTS cards (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        type TEXT NOT NULL,            -- virtual | physical
+        currency TEXT NOT NULL,        -- USD | NGN
+        brand TEXT NOT NULL DEFAULT 'Visa',
+        masked TEXT,                   -- shown once active, e.g. 4921 •••• •••• 7043
+        holder TEXT,
+        expiry TEXT,
+        status TEXT NOT NULL DEFAULT 'pending', -- pending | active | declined
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+    )");
+
+    // Extra columns on transactions for fiat sell payouts (added if missing)
+    foreach ([
+        'fiat_amount REAL', 'fiat_currency TEXT',
+        'bank_name TEXT', 'account_number TEXT', 'account_name TEXT',
+    ] as $col) {
+        $name = explode(' ', $col)[0];
+        $has = false;
+        foreach ($pdo->query("PRAGMA table_info(transactions)") as $c) { if ($c['name'] === $name) { $has = true; break; } }
+        if (!$has) $pdo->exec("ALTER TABLE transactions ADD COLUMN $col");
+    }
+
+    // Seed settings defaults
+    $pdo->exec("INSERT OR IGNORE INTO settings(k,v) VALUES('ngn_rate','1600')");       // USD -> NGN
+    $pdo->exec("INSERT OR IGNORE INTO settings(k,v) VALUES('card_fee_usdt','5')");      // card issuance fee
+    $pdo->exec("INSERT OR IGNORE INTO settings(k,v) VALUES('sell_fee_pct','1.5')");     // sell fee %
+
     // Seed deposit addresses (demo)
     $count = (int)$pdo->query("SELECT COUNT(*) c FROM deposit_addresses")->fetch()['c'];
     if ($count === 0) {
@@ -108,3 +138,15 @@ function set_balance(int $userId, string $asset, float $amount): void {
     $st = db()->prepare("UPDATE balances SET amount=? WHERE user_id=? AND asset=?");
     $st->execute([$amount, $userId, $asset]);
 }
+
+/* ---- settings helpers ---- */
+function get_setting(string $k, $default = null) {
+    $st = db()->prepare("SELECT v FROM settings WHERE k=?");
+    $st->execute([$k]);
+    $r = $st->fetch();
+    return $r ? $r['v'] : $default;
+}
+function set_setting(string $k, string $v): void {
+    db()->prepare("INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)")->execute([$k, $v]);
+}
+function ngn_rate(): float { return (float)get_setting('ngn_rate', '1600'); }
