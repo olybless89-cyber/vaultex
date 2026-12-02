@@ -35,9 +35,6 @@
         <a href="#"><i class="bx bxl-instagram"></i></a>
       </div>
     </div>
-    <div class="foot-bottom" style="border:0;padding-top:10px">
-      <span class="credit">Powered by <a href="https://digitalweboracleict.com" target="_blank" rel="noopener">DWO</a></span>
-    </div>
   </div>
 </footer>
 <script src="/js/app.js"></script>
