@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: vaultex
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: VAULTEX_DATA_DIR
+        value: /var/data
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: vaultex-data
+      mountPath: /var/data
+      sizeGB: 1
