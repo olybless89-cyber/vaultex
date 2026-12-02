@@ -1,8 +1,11 @@
 FROM php:8.3-apache
 
-# PHP extensions: pdo_sqlite (DB), and enable mod_rewrite for clean URLs
-RUN docker-php-ext-install pdo pdo_sqlite \
- && a2enmod rewrite
+# PHP extensions: pdo_sqlite (DB) needs the SQLite dev headers; enable mod_rewrite
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libsqlite3-dev \
+ && docker-php-ext-install pdo pdo_sqlite \
+ && a2enmod rewrite \
+ && rm -rf /var/lib/apt/lists/*
 
 # Apache: serve from /var/www/html/public and allow .htaccess overrides
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
